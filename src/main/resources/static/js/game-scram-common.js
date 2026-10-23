@@ -28,6 +28,7 @@ function startScramBoard(config) {
 
         const stopperNameEl = document.querySelector('[data-role="stopper-name"]');
         const attackerNameEl = document.querySelector('[data-role="attacker-name"]');
+        const turnInflictedEl = document.querySelector('[data-role="turn-inflicted"]');
         const gameOverOverlay = document.querySelector('[data-role="game-over"]');
 
         // Shared board, not per-player — reset and handed to the next
@@ -162,6 +163,17 @@ function startScramBoard(config) {
                 player.inflictedEl.textContent = 'Pénalités infligées : ' + player.penaltiesInflicted;
             });
 
+            const activePlayer = turnOrder[ctx.activeIndex];
+            const activeRosterIndex = roster.indexOf(activePlayer);
+            const turnStartInflicted = ctx.turnState && ctx.turnState.inflicted
+                ? ctx.turnState.inflicted[activeRosterIndex]
+                : activePlayer.penaltiesInflicted;
+            const turnInflicted = isStopper(activePlayer)
+                ? 0
+                : activePlayer.penaltiesInflicted - turnStartInflicted;
+            turnInflictedEl.textContent = 'Total : ' + turnInflicted;
+            turnInflictedEl.hidden = isStopper(activePlayer);
+
             const activeIsStopper = isStopper(turnOrder[ctx.activeIndex]);
             TARGETS.forEach(function (target, i) {
                 const box = boxes[i];
@@ -197,7 +209,9 @@ function startScramBoard(config) {
                     receivedByRound: receivedByRound.slice(),
                     closedFlags: closedFlags.slice(),
                     roundIndex: roundIndex,
-                    bullTapsThisTurn: bullTapsThisTurn
+                    bullTapsThisTurn: bullTapsThisTurn,
+                    nextIsStopperTurn: nextIsStopperTurn,
+                    lastAttackerIndex: lastAttacker === null ? -1 : roster.indexOf(lastAttacker)
                 };
             },
             applyState: function (player, state) {
@@ -208,6 +222,8 @@ function startScramBoard(config) {
                 closedFlags = state.closedFlags;
                 roundIndex = state.roundIndex;
                 bullTapsThisTurn = state.bullTapsThisTurn;
+                nextIsStopperTurn = state.nextIsStopperTurn === true;
+                lastAttacker = state.lastAttackerIndex >= 0 ? roster[state.lastAttackerIndex] : null;
             },
             render: render,
             beforeCommit: function () {

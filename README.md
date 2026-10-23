@@ -133,6 +133,10 @@ tables use a composite primary key (`user_id`, `game_type_id`) via JPA's
 Schema changes to the `@Entity` classes apply automatically on next boot
 (`spring.jpa.hibernate.ddl-auto=update`), no manual migrations.
 
+During Scram, the active attacker also sees a live per-turn total of the penalties
+inflicted in that turn. The value is derived from the same cumulative attacker
+score used for leaderboard recording and is hidden during stopper turns.
+
 ## Pages
 
 - `GET /dart/`, home page.
@@ -144,7 +148,7 @@ Schema changes to the `@Entity` classes apply automatically on next boot
 - `POST /dart/play/start`, computes the required player count for the chosen game, redirects to player selection.
 - `GET /dart/play/players-setup`, select which players are in, in play order.
 - `POST /dart/play/start-game`, routes to the game's scoring screen. All 16 seeded games have one.
-- `POST /dart/play/finish`, records the finished game's result in `UserGameStats` (and `UserGameSecondaryStats` when the game tracks one), then redirects to `/dart/play`.
+- `POST /dart/play/finish`, records the finished game's result in `UserGameStats` (and `UserGameSecondaryStats` when the game tracks one), then redirects to `/dart/play` only after the browser confirms every save response succeeded.
 
 16 game types are seeded automatically on first startup if the `games` table is empty:
 Cricket, Cricket Honneur, 501, 301, 101, Scram, Scram 2vs2, Scram 2vs1, Ozone, Ozone +3

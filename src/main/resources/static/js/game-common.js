@@ -138,13 +138,18 @@ function populateRankedList(overlay, entries) {
 }
 
 // Wires [data-action="save-all-results"]: one POST per player to
-// /dart/play/finish, then redirects. resultOf(player) supplies the score to
-// save; extraParams(player), if given, appends more querystring (e.g.
-// Scram's resultInflicted).
+// /dart/play/finish, then redirects only when every response succeeds.
+// resultOf(player) supplies the score to save; extraParams(player), if given,
+// appends more querystring (e.g. Scram's resultInflicted).
 function wireSaveAllResults(players, gameOverOverlay, resultOf, extraParams) {
     document.querySelector('[data-action="save-all-results"]').addEventListener('click', function (e) {
         const btn = e.currentTarget;
+        const status = gameOverOverlay.querySelector('[data-role="save-results-status"]');
         btn.disabled = true;
+        if (status) {
+            status.hidden = true;
+            status.textContent = '';
+        }
         const gameId = gameOverOverlay.dataset.gameId;
         Promise.all(players.map(function (player) {
             return fetch('/dart/play/finish', {
@@ -153,12 +158,58 @@ function wireSaveAllResults(players, gameOverOverlay, resultOf, extraParams) {
                 body: 'gameId=' + encodeURIComponent(gameId) + '&userId=' + encodeURIComponent(player.id)
                     + '&result=' + encodeURIComponent(resultOf(player))
                     + (extraParams ? extraParams(player) : '')
+            }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response;
             });
         })).then(function () {
             window.location.href = '/dart/play';
+        }).catch(function () {
+            btn.disabled = false;
+            if (status) {
+                status.textContent = 'Impossible d’enregistrer tous les résultats. Vérifiez la connexion puis réessayez.';
+                status.hidden = false;
+            }
         });
     });
 }
+
+// Applies the same save verification to games that submit one winner form
+// instead of using the multi-player ranking saver above.
+document.querySelectorAll('.game-over-overlay form[action*="/dart/play/finish"]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const btn = form.querySelector('button[type="submit"]');
+        const status = form.querySelector('[data-role="save-results-status"]');
+        if (btn) {
+            btn.disabled = true;
+        }
+        if (status) {
+            status.hidden = true;
+            status.textContent = '';
+        }
+
+        fetch(form.action, {
+            method: 'POST',
+            body: new URLSearchParams(new FormData(form))
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+            }
+            window.location.href = '/dart/play';
+        }).catch(function () {
+            if (btn) {
+                btn.disabled = false;
+            }
+            if (status) {
+                status.textContent = 'Impossible d’enregistrer le résultat. Vérifiez la connexion puis réessayez.';
+                status.hidden = false;
+            }
+        });
+    });
+});
 
 // Helps a game screen with multiple players collapse the player stack when the active player changes. 
 // The stack is expanded/collapsed by clicking on the active player's panel, and is collapsed automatically when the active player changes.
@@ -236,6 +287,7 @@ function createPlayersCarouselController(options) {
     let deltaX = 0;
     let dragging = false;
     let horizontalLock = null;
+    let lastSyncedActiveIndex = null;
 
     function totalPages() {
         return Math.max(1, Math.ceil(panels.length / visiblePlayers));
@@ -369,6 +421,8 @@ function createPlayersCarouselController(options) {
         },
         syncActive: function (activeIndex) {
             if (!autoFollowActive || typeof activeIndex !== 'number') return;
+            if (activeIndex === lastSyncedActiveIndex) return;
+            lastSyncedActiveIndex = activeIndex;
             goToPage(Math.floor(activeIndex / visiblePlayers), true);
         },
         refresh: function () {

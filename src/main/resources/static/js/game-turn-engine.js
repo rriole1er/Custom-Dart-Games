@@ -164,7 +164,12 @@ function createTurnEngine(config) {
         });
         undoBtn.disabled = history.length === 0;
         undoClickBtn.disabled = clickHistory.length === 0;
-        gameRender({activeIndex: activeIndex, focusedIndex: focusedIndex, gameOver: gameOver});
+        gameRender({
+            activeIndex: activeIndex,
+            focusedIndex: focusedIndex,
+            gameOver: gameOver,
+            turnState: pendingSnapshot ? pendingSnapshot.state : null
+        });
         persist();
     }
 

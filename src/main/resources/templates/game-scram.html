@@ -25,6 +25,8 @@
 
     <!----------------------------    PLAYER OVERLAY  ------------------------------------------>
 
+    <p class="scram-turn-inflicted" data-role="turn-inflicted" hidden>Total : 0</p>
+
     <div class="players-stack is-collapsed" id="players-stack" data-role="players-stack">
         <section class="player-panel scram-panel" th:each="player, iter : ${players}"
              th:classappend="${iter.index == 0} ? ' active' : ''"
@@ -42,7 +44,6 @@
     </div>
 
     <!----------------------------    PLAYER OVERLAY  ------------------------------------------>
-
 
     <!----------------------------    TURN ACTIONS OVERLAY  ------------------------------------------>
 

@@ -413,6 +413,12 @@ body {
     box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
 }
 
+.save-results-status {
+    color: #a12626;
+    margin: 0.75rem 0;
+    text-align: center;
+}
+
 .board-subtitle {
     display: inline-flex;
     align-items: center;
@@ -1419,6 +1425,14 @@ body {
 .scram-penalty-stats [data-role="received-count"] {
     color: #fff;
     font-weight: 600;
+}
+
+.scram-turn-inflicted {
+    margin: 0;
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 700;
+    text-align: center;
 }
 
 .scram-role-tag {
