@@ -133,10 +133,6 @@ tables use a composite primary key (`user_id`, `game_type_id`) via JPA's
 Schema changes to the `@Entity` classes apply automatically on next boot
 (`spring.jpa.hibernate.ddl-auto=update`), no manual migrations.
 
-During Scram, the active attacker also sees a live per-turn total of the penalties
-inflicted in that turn. The value is derived from the same cumulative attacker
-score used for leaderboard recording and is hidden during stopper turns.
-
 ## Pages
 
 - `GET /dart/`, home page.
