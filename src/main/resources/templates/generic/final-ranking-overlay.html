@@ -1,5 +1,5 @@
 <div th:fragment="finalRankingOverlay(resultLabel)" class="game-over-overlay" data-role="game-over"
-     th:attr="data-game-id=${game.id}" hidden>
+     th:attr="data-game-id=${game.id},data-finish-url=@{/dart/play/finish}" hidden>
     <h2>&#127942; Partie terminée !</h2>
     <p th:text="${resultLabel}">Scores :</p>
 

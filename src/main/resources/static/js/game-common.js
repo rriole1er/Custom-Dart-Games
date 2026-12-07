@@ -138,7 +138,8 @@ function populateRankedList(overlay, entries) {
 }
 
 // Wires [data-action="save-all-results"]: one POST per player to
-// /dart/play/finish, then redirects only when every response succeeds.
+// the server-rendered finish URL, then follows the server redirect only when
+// every response succeeds.
 // resultOf(player) supplies the score to save; extraParams(player), if given,
 // appends more querystring (e.g. Scram's resultInflicted).
 function wireSaveAllResults(players, gameOverOverlay, resultOf, extraParams) {
@@ -151,8 +152,9 @@ function wireSaveAllResults(players, gameOverOverlay, resultOf, extraParams) {
             status.textContent = '';
         }
         const gameId = gameOverOverlay.dataset.gameId;
+        const finishUrl = gameOverOverlay.dataset.finishUrl;
         Promise.all(players.map(function (player) {
-            return fetch('/dart/play/finish', {
+            return fetch(finishUrl, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/x-www-form-urlencoded'},
                 body: 'gameId=' + encodeURIComponent(gameId) + '&userId=' + encodeURIComponent(player.id)
@@ -164,8 +166,8 @@ function wireSaveAllResults(players, gameOverOverlay, resultOf, extraParams) {
                 }
                 return response;
             });
-        })).then(function () {
-            window.location.href = '/dart/play';
+        })).then(function (responses) {
+            window.location.assign(responses[0].url);
         }).catch(function () {
             btn.disabled = false;
             if (status) {
@@ -198,7 +200,7 @@ document.querySelectorAll('.game-over-overlay form[action*="/dart/play/finish"]'
             if (!response.ok) {
                 throw new Error('HTTP ' + response.status);
             }
-            window.location.href = '/dart/play';
+            window.location.assign(response.url);
         }).catch(function () {
             if (btn) {
                 btn.disabled = false;
