@@ -8,6 +8,8 @@ All notable changes to Custom Dart Games are documented here.
 - Added response verification to finished-game result saving, with visible retry feedback when a save fails.
 - Fixed Scram 2vs1 turn cancellation so the attacker/stopper order is restored correctly.
 - Added a per-turn attacker total to Scram, shown only during attacker turns.
+- Added swipeable player carousels to multiplayer game screens.
+- Updated Geo Jura with total-score keypad entry, optional segment entry, and step-back navigation.
 
 ## 2026-10-15
 

@@ -17,7 +17,7 @@
 
     <!----------------------------    PLAYER OVERLAY  ------------------------------------------>
 
-    <div class="players-stack" id="players-stack">
+    <div class="players-stack" id="players-stack" data-role="players-stack" data-visible-players="2">
         <section class="player-panel cricket-panel" th:each="player, iter : ${players}"
                  th:classappend="${iter.index == 0} ? ' active focused' : ''"
                  th:attr="data-player-id=${player.id}, data-player-name=${player.username}">

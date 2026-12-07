@@ -33,9 +33,6 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
-    // The engine always starts on players[0]
-    panels[0].parentElement.appendChild(panels[0]);
-
     const boardWrap = document.querySelector('[data-role="board-wrap"]');
     const targetBanner = document.querySelector('[data-role="target-banner"]');
     const targetLabelEl = document.querySelector('[data-role="target-label"]');
@@ -99,8 +96,16 @@ document.addEventListener('DOMContentLoaded', function () {
         };
     });
 
+    const playersCarouselUi = createPlayersCarouselController({
+        stackSelector: '[data-role="players-stack"]',
+        panelSelector: '.player-panel',
+        visiblePlayers: 3,
+        autoFollowActive: true
+    });
+
     // Renders the current game state: board/banner visibility and per-player panels.
     function render(ctx) {
+        playersCarouselUi.syncActive(ctx.activeIndex);
         boardWrap.hidden = targetZone !== null;
         targetBanner.hidden = targetZone === null;
         // Nothing to undo or pass on yet — picking the zone commits its own

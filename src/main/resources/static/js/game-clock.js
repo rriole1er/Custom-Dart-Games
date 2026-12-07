@@ -63,8 +63,16 @@ document.addEventListener('DOMContentLoaded', function () {
         };
     });
 
+    const playersCarouselUi = createPlayersCarouselController({
+        stackSelector: '[data-role="players-stack"]',
+        panelSelector: '.player-panel',
+        visiblePlayers: 3,
+        autoFollowActive: true
+    });
+
     // Redraw all players' panels from current state
     function render(ctx) {
+        playersCarouselUi.syncActive(ctx.activeIndex);
         players.forEach(function (player, index) {
             const isFocused = index === ctx.focusedIndex;
             player.turnsEl.textContent = 'Tours : ' + player.turns;
@@ -150,6 +158,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     players.forEach(function (player, index) {
         player.expandBtn.addEventListener('click', function (e) {
+            player.panel.click();
             e.stopPropagation();
             player.expanded = !player.expanded;
             engine.render();

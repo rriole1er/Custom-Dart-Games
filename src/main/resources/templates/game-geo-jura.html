@@ -9,7 +9,7 @@
 
     <!----------------------------    PLAYER OVERLAY  ------------------------------------------>
 
-    <div class="players-stack" id="players-stack">
+    <div class="players-stack" id="players-stack" data-role="players-stack" data-visible-players="2">
         <section class="player-panel geo-panel" th:each="player, iter : ${players}"
                  th:classappend="${iter.index == 0} ? ' active' : ''"
                  th:attr="data-player-id=${player.id}, data-player-name=${player.username}">
@@ -152,13 +152,35 @@
         <div class="keypad-toolbar">
             <span class="keypad-toolbar-spacer" aria-hidden="true"></span>
             <div class="keypad-display" data-role="input-display">0</div>
-            <span class="keypad-toolbar-spacer" aria-hidden="true"></span>
+            <button type="button" class="keypad-mode-toggle" data-action="toggle-mode" title="Basculer le clavier">
+                &#9678;
+            </button>
         </div>
         <p class="keypad-breakdown" data-role="segment-breakdown"></p>
 
-        <div th:replace="~{generic/segment-keypad :: segmentKeypad(null, false)}"></div>
+        <div class="keypad" data-role="keypad-total">
+            <button type="button" class="keypad-btn" data-digit="1">1</button>
+            <button type="button" class="keypad-btn" data-digit="2">2</button>
+            <button type="button" class="keypad-btn" data-digit="3">3</button>
+            <button type="button" class="keypad-btn" data-digit="4">4</button>
+            <button type="button" class="keypad-btn" data-digit="5">5</button>
+            <button type="button" class="keypad-btn" data-digit="6">6</button>
+            <button type="button" class="keypad-btn" data-digit="7">7</button>
+            <button type="button" class="keypad-btn" data-digit="8">8</button>
+            <button type="button" class="keypad-btn" data-digit="9">9</button>
+        </div>
 
-        <button type="button" class="btn-block geo-confirm-darts-btn" data-action="confirm-darts">Valider les fléchettes</button>
+        <div class="keypad-zero-row" data-role="keypad-zero-row">
+            <button type="button" class="keypad-btn" data-digit="0">0</button>
+            <button type="button" class="keypad-btn keypad-btn-muted" data-action="clear" title="Effacer">&#9003;</button>
+        </div>
+
+        <div th:replace="~{generic/segment-keypad :: segmentKeypad('keypad-segments', true)}"></div>
+
+        <button type="button" class="keypad-btn keypad-btn-muted keypad-btn-erase"
+                data-role="keypad-segment-erase" data-action="clear" hidden title="Effacer">&#9003;</button>
+
+        <button type="button" class="btn-block geo-finish-darts-btn" data-action="finish-darts">Terminer</button>
     </div>
 
 

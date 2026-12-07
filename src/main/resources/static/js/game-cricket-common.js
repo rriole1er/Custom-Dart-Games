@@ -51,6 +51,13 @@ function startCricketBoard(config) {
             };
         });
 
+        const playersCarouselUi = createPlayersCarouselController({
+            stackSelector: '[data-role="players-stack"]',
+            panelSelector: '.player-panel',
+            visiblePlayers: 1,
+            autoFollowActive: true
+        });
+
         // Check if a number is closed for a player
         function isClosed(target) {
             return players.every(function (p) {
@@ -76,6 +83,7 @@ function startCricketBoard(config) {
 
         // Rendering player state in the game
         function render(ctx) {
+            playersCarouselUi.syncActive(ctx.activeIndex);
             players.forEach(function (player, index) {
                 player.turnsEl.textContent = 'Tours : ' + player.turns;
                 player.scoreEl.textContent = player.score;

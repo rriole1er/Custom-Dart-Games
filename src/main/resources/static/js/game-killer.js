@@ -57,6 +57,13 @@ document.addEventListener('DOMContentLoaded', function () {
         };
     });
 
+    const playersCarouselUi = createPlayersCarouselController({
+        stackSelector: '[data-role="players-stack"]',
+        panelSelector: '.player-panel',
+        visiblePlayers: 3,
+        autoFollowActive: true
+    });
+
     // Whether every player has claimed a camp.
     function allCampsAssigned() {
         return players.every(function (player, index) {
@@ -93,6 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Renders the board, banner, and player panels for the current turn.
     function render(ctx) {
+        playersCarouselUi.syncActive(ctx.activeIndex);
         const phase = currentPhase(ctx.activeIndex);
 
         boardWrap.hidden = ctx.gameOver || phase === 'aim-own';

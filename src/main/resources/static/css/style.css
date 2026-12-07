@@ -1525,8 +1525,8 @@ body {
 .ozone-sauveur-banner {
     margin: 0;
     text-align: center;
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 1.3rem;
+    font-weight: 700;
     color: var(--gold);
 }
 
@@ -1648,7 +1648,7 @@ body {
     padding: 0.6rem 1rem;
 }
 
-.geo-confirm-darts-btn {
+.geo-finish-darts-btn {
     margin-top: 0.6rem;
 }
 

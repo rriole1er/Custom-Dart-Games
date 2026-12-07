@@ -185,8 +185,6 @@ function startScramBoard(config) {
             });
         }
 
-        setupPlayersStackToggle();
-
         const engine = createTurnEngine({
             players: turnOrder,
             focusable: false,

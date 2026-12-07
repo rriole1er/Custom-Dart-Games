@@ -46,8 +46,16 @@ function startBaseballBoard(config) {
             };
         });
 
+        const playersCarouselUi = createPlayersCarouselController({
+            stackSelector: '[data-role="players-stack"]',
+            panelSelector: '.player-panel',
+            visiblePlayers: 2,
+            autoFollowActive: true
+        });
+
         // Redraws each player panel to match the current game state.
         function render(ctx) {
+            playersCarouselUi.syncActive(ctx.activeIndex);
             players.forEach(function (player, index) {
                 const turnNumber = Math.min(player.turns + 1, TOTAL_TURNS);
                 player.turnsEl.textContent = 'Manche ' + turnNumber + ' / ' + TOTAL_TURNS;

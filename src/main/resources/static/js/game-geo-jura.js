@@ -2,8 +2,8 @@
 // The RUNNING SUM of those taps is a department number.
 //
 // The turn is three sequential phases:
-//   1. "darts" — only the keypad is visible. Tap out the 3 darts, then
-//      press "Valider les fléchettes" to lock the sum in.
+//   1. "darts" — only the keypad is visible. Enter the three-dart total or
+//      tap up to 9 segment values, then press "Terminer" to lock the sum in.
 //   2. "name" — only the target banner + free-text name guess are visible.
 //      One submit of the name (accent/case/punctuation-
 //      insensitive match against the department's real name)
@@ -25,11 +25,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const keypadPanel = document.getElementById('keypad-panel');
     const inputDisplay = document.querySelector('[data-role="input-display"]');
     const breakdownDisplay = document.querySelector('[data-role="segment-breakdown"]');
+    const keypadTotal = document.querySelector('[data-role="keypad-total"]');
+    const keypadZeroRow = document.querySelector('[data-role="keypad-zero-row"]');
+    const keypadSegments = document.querySelector('[data-role="keypad-segments"]');
+    const keypadSegmentErase = document.querySelector('[data-role="keypad-segment-erase"]');
     const targetBanner = document.querySelector('[data-role="target-banner"]');
     const nameForm = document.querySelector('[data-role="name-form"]');
     const nameInput = document.querySelector('[data-role="name-input"]');
     const nameSubmit = document.querySelector('[data-role="name-submit"]');
-    const confirmDartsBtn = document.querySelector('[data-action="confirm-darts"]');
+    const finishDartsBtn = document.querySelector('[data-action="finish-darts"]');
+    const stepBackBtn = document.querySelector('[data-action="undo-click"]');
     const mapToolbar = document.querySelector('[data-role="map-toolbar"]');
     const mapWrap = document.querySelector('.geo-map-wrap');
     const mapEl = document.querySelector('.geo-map');
@@ -65,11 +70,20 @@ document.addEventListener('DOMContentLoaded', function () {
         };
     });
 
+    const playersCarouselUi = createPlayersCarouselController({
+        stackSelector: '[data-role="players-stack"]',
+        panelSelector: '.player-panel',
+        visiblePlayers: 2,
+        autoFollowActive: true
+    });
+
     // Shared, not per-player — this turn's darts and how far the current
     // player has gotten. placedCorrectly only ever drives the map's own
     // green highlight now — the score itself is the feedback for everything
     // else, nothing else needs its own indicator.
     let dartTaps = [];
+    let buffer = '';
+    let mode = 'total';
     let placedCorrectly = false;
     let phase = 'darts';
     let gameOverFlag = false;
@@ -165,9 +179,34 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Sums the recorded dart taps for the current turn.
     function currentSum() {
+        if (mode === 'total') {
+            return buffer === '' ? 0 : parseInt(buffer, 10);
+        }
         return dartTaps.reduce(function (a, b) {
             return a + b;
         }, 0);
+    }
+
+    function resetInput() {
+        buffer = '';
+        dartTaps = [];
+        updateDisplay();
+    }
+
+    function updateDisplay() {
+        inputDisplay.textContent = String(currentSum());
+        breakdownDisplay.textContent = mode === 'segment' && dartTaps.length
+            ? dartTaps.join(' + ')
+            : '';
+    }
+
+    function setMode(newMode) {
+        mode = newMode;
+        keypadTotal.hidden = mode !== 'total';
+        keypadZeroRow.hidden = mode !== 'total';
+        keypadSegments.hidden = mode !== 'segment';
+        keypadSegmentErase.hidden = mode !== 'segment';
+        resetInput();
     }
 
     // Normalizes text for accent/case/punctuation-insensitive comparison.
@@ -189,6 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Renders the current phase, target department, and player state to the DOM.
     function render(ctx) {
+        playersCarouselUi.syncActive(ctx.activeIndex);
         gameOverFlag = ctx.gameOver;
         const sum = currentSum();
         const target = DEPARTMENTS[sum];
@@ -197,10 +237,15 @@ document.addEventListener('DOMContentLoaded', function () {
         breakdownDisplay.textContent = dartTaps.length ? dartTaps.join(' + ') : '';
 
         keypadPanel.hidden = ctx.gameOver || phase !== 'darts';
+        keypadTotal.hidden = mode !== 'total';
+        keypadZeroRow.hidden = mode !== 'total';
+        keypadSegments.hidden = mode !== 'segment';
+        keypadSegmentErase.hidden = mode !== 'segment';
         nameForm.hidden = ctx.gameOver || phase !== 'name';
         mapToolbar.hidden = ctx.gameOver || phase !== 'map';
         mapWrap.hidden = ctx.gameOver || phase !== 'map';
         doneBtn.hidden = ctx.gameOver || phase !== 'map';
+        stepBackBtn.disabled = ctx.gameOver || phase === 'darts';
 
         if (ctx.gameOver) {
             targetBanner.textContent = '';
@@ -267,28 +312,88 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         render: render,
         beforeCommit: function () {
-            dartTaps = [];
+            resetInput();
             placedCorrectly = false;
             phase = 'darts';
             nameInput.value = '';
         }
     });
 
-    document.querySelectorAll('[data-segment]').forEach(function (btn) {
+    stepBackBtn.addEventListener('click', function () {
+        if (gameOverFlag || phase === 'darts') {
+            return;
+        }
+        if (phase === 'map') {
+            phase = 'name';
+            placedCorrectly = false;
+            nameInput.value = '';
+        } else {
+            phase = 'darts';
+        }
+        engine.render();
+    });
+
+    document.querySelectorAll('[data-digit]').forEach(function (btn) {
         btn.addEventListener('click', function () {
-            const activeIndex = engine.getActiveIndex();
-            if (phase !== 'darts' || !engine.canAct(activeIndex)) {
+            if (gameOverFlag || phase !== 'darts' || mode !== 'total' || buffer.length >= 3) {
                 return;
             }
-            engine.recordClick(players[activeIndex]);
-            dartTaps.push(parseInt(btn.dataset.segment, 10));
-            engine.render();
+            const nextValue = buffer + btn.dataset.digit;
+            if (parseInt(nextValue, 10) > 95) {
+                return;
+            }
+            buffer = nextValue;
+            updateDisplay();
         });
     });
 
-    confirmDartsBtn.addEventListener('click', function () {
+    document.querySelectorAll('[data-segment]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const activeIndex = engine.getActiveIndex();
+            if (phase !== 'darts' || mode !== 'segment' || !engine.canAct(activeIndex)
+                || dartTaps.length >= 9) {
+                return;
+            }
+            const value = parseInt(btn.dataset.segment, 10);
+            if (currentSum() + value > 95) {
+                return;
+            }
+            dartTaps.push(value);
+            updateDisplay();
+        });
+    });
+
+    document.querySelector('[data-action="toggle-mode"]').addEventListener('click', function () {
         if (gameOverFlag || phase !== 'darts') {
             return;
+        }
+        setMode(mode === 'total' ? 'segment' : 'total');
+    });
+
+    document.querySelectorAll('[data-action="clear"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (gameOverFlag || phase !== 'darts') {
+                return;
+            }
+            if (mode === 'segment') {
+                dartTaps.pop();
+            } else {
+                buffer = buffer.slice(0, -1);
+            }
+            updateDisplay();
+        });
+    });
+
+    finishDartsBtn.addEventListener('click', function () {
+        if (gameOverFlag || phase !== 'darts' || currentSum() > 95) {
+            return;
+        }
+        if (currentSum() === 0) {
+            engine.commitTurn();
+            return;
+        }
+        if (mode === 'total') {
+            dartTaps = buffer === '' ? [] : [parseInt(buffer, 10)];
         }
         phase = 'name';
         engine.render();
